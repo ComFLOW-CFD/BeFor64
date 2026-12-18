@@ -7,6 +7,13 @@ use penf
 implicit none
 private
 public :: pack_data
+public :: pack_data_R8_R4, pack_data_R8_I8, pack_data_R8_I4, pack_data_R8_I2, pack_data_R8_I1, &
+                   pack_data_R4_R8, pack_data_R4_I8, pack_data_R4_I4, pack_data_R4_I2, pack_data_R4_I1, &
+                   pack_data_I8_R8, pack_data_I8_R4, pack_data_I8_I4, pack_data_I8_I2, pack_data_I8_I1, &
+                   pack_data_I4_I8, & 
+                   pack_data_I2_R8, pack_data_I2_R4, pack_data_I2_I8, pack_data_I2_I4, pack_data_I2_I1, &
+                   pack_data_I1_R8, pack_data_I1_R4, pack_data_I1_I8, pack_data_I1_I4, pack_data_I1_I2, &
+                   pack_data_I4_I1, pack_data_I4_I2, pack_data_I4_R8, pack_data_I4_R4, pack_data_I4_I4
 
 interface pack_data
   !< Pack different kinds of data into single I1P array.
@@ -60,11 +67,10 @@ interface pack_data
   module procedure pack_data_R8_R4, pack_data_R8_I8, pack_data_R8_I4, pack_data_R8_I2, pack_data_R8_I1, &
                    pack_data_R4_R8, pack_data_R4_I8, pack_data_R4_I4, pack_data_R4_I2, pack_data_R4_I1, &
                    pack_data_I8_R8, pack_data_I8_R4, pack_data_I8_I4, pack_data_I8_I2, pack_data_I8_I1, &
-                   pack_data_I4_I8, pack_data_I4_I4, & 
+                   pack_data_I4_I8, & 
                    pack_data_I2_R8, pack_data_I2_R4, pack_data_I2_I8, pack_data_I2_I4, pack_data_I2_I1, &
                    pack_data_I1_R8, pack_data_I1_R4, pack_data_I1_I8, pack_data_I1_I4, pack_data_I1_I2, &
-                   pack_data_I4_R8, pack_data_I4_R4, pack_data_I4_I1, pack_data_I4_I2 
-                   ! pack_data_I4_I1, pack_data_I4_I2, pack_data_I4_R8, pack_data_I4_R4, &
+                   pack_data_I4_I1, pack_data_I4_I2, pack_data_I4_R8, pack_data_I4_R4, pack_data_I4_I4 
 endinterface
 
 contains
@@ -484,6 +490,32 @@ contains
    packed = [p1,p2]
    endsubroutine pack_data_I4_R8
 
+   pure subroutine pack_data_I4_I4(a1, a2, packed)
+   !< Pack different kinds of data into single I1P array.
+   !<
+   !<```fortran
+   !< use befor64
+   !< use penf
+   !< integer(I4P)              :: a1(1)
+   !< real(R4P)                 :: a2(1)
+   !< integer(I1P), allocatable :: pack(:)
+   !< a1(1) = 0
+   !< a2(1) = 1
+   !< call pack_data(a1=a1, a2=a2, packed=pack)
+   !< print *, pack(size(pack, dim=1))
+   !<```
+   !=> 63 <<<
+   integer(I4P),              intent(in)    :: a1(1:)    !< First data stream.
+   integer(I4P),                 intent(in)    :: a2(1:)    !< Second data stream.
+   integer(I1P), allocatable, intent(inout) :: packed(:) !< Packed data into I1P array.
+   integer(I1P), allocatable                :: p1(:)     !< Temporary packed data of first stream.
+   integer(I1P), allocatable                :: p2(:)     !< Temporary packed data of second stream.
+
+   p1 = transfer(a1,p1)
+   p2 = transfer(a2,p2)
+   packed = [p1,p2]
+   endsubroutine pack_data_I4_I4
+
    pure subroutine pack_data_I4_R4(a1, a2, packed)
    !< Pack different kinds of data into single I1P array.
    !<
@@ -509,32 +541,6 @@ contains
    p2 = transfer(a2,p2)
    packed = [p1,p2]
    endsubroutine pack_data_I4_R4
-
-   pure subroutine pack_data_I4_I4(a1, a2, packed)
-   !< Pack different kinds of data into single I1P array.
-   !<
-   !<```fortran
-   !< use befor64
-   !< use penf
-   !< integer(I4P)              :: a1(1)
-   !< integer(I8P)              :: a2(1)
-   !< integer(I1P), allocatable :: pack(:)
-   !< a1(1) = 0
-   !< a2(1) = 1
-   !< call pack_data(a1=a1, a2=a2, packed=pack)
-   !< print *, pack(5)
-   !<```
-   !=> 1 <<<
-   integer(I4P),              intent(in)    :: a1(1:)    !< First data stream.
-   integer(I4P),              intent(in)    :: a2(1:)    !< Second data stream.
-   integer(I1P), allocatable, intent(inout) :: packed(:) !< Packed data into I1P array.
-   integer(I1P), allocatable                :: p1(:)     !< Temporary packed data of first stream.
-   integer(I1P), allocatable                :: p2(:)     !< Temporary packed data of second stream.
-
-   p1 = transfer(a1,p1)
-   p2 = transfer(a2,p2)
-   packed = [p1,p2]
-   endsubroutine pack_data_I4_I4
 
    pure subroutine pack_data_I4_I8(a1, a2, packed)
    !< Pack different kinds of data into single I1P array.
